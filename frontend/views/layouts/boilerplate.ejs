@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof pageTitle !== 'undefined' && pageTitle ? pageTitle + ' · ExplorarLust' : 'ExplorarLust — Find your next escape' %></title>
+  <meta name="description" content="Discover cabins, villas, treehouses and beach stays on ExplorarLust — listed by people who love them." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/openrouter-buddy.css" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <a href="#main-content" class="skip-link">Skip to content</a>
+  <%- include("../includes/navbar.ejs") %>
+
+  <main id="main-content" class="flex-grow-1">
+    <%- body %>
+  </main>
+
+  <%- include("../includes/footer.ejs") %>
+
+  <div id="toast-stack" class="toast-stack position-fixed bottom-0 start-50 translate-middle-x p-3 d-flex flex-column align-items-center gap-2" aria-live="polite" aria-atomic="false"></div>
+  <%- include("../partials/openrouter-buddy.ejs") %>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/openrouter-buddy.js"></script>
+</body>
+</html>

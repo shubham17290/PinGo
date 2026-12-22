@@ -1,0 +1,1052 @@
+/* =====================================================================
+   ExplorarLust — shared stylesheet
+   Bootstrap 5.3 (loaded first) provides the layout, grid, navbar, cards,
+   buttons, forms, alerts, badges and utilities. This file only maps the
+   brand theme onto Bootstrap's CSS variables and keeps styles for the
+   few bespoke pieces Bootstrap has no component for (hero, listing
+   media, wishlist heart, gallery). Light/dark is Bootstrap's color
+   mode: data-bs-theme="light|dark" on <html> (see js/main.js).
+   ===================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Brand palette */
+  --brand: #177d68;
+  --brand-deep: #106653;
+  --brand-soft: rgba(23, 125, 104, 0.1);
+  --accent: #e9a03f;
+  --danger: #dc3545;
+
+  /* Map the brand onto Bootstrap theme colors so btn-success,
+     btn-outline-success, text-success, text-bg-success-subtle, focus
+     rings etc. all use it without overriding Bootstrap components. */
+  --bs-primary: #177d68;
+  --bs-primary-rgb: 23, 125, 104;
+  --bs-success: #177d68;
+  --bs-success-rgb: 23, 125, 104;
+  --bs-danger: #dc3545;
+  --bs-danger-rgb: 220, 53, 69;
+  --bs-link-color: #177d68;
+  --bs-link-hover-color: #106653;
+  --bs-border-radius: 14px;
+  --bs-border-radius-lg: 22px;
+  --bs-border-radius-pill: 999px;
+
+  /* Surfaces & text (used by the bespoke components below and the buddy) */
+  --bg-color: #f8faf9;
+  --bg-elevated: #ffffff;
+  --text-color: #192b29;
+  --text-muted: #5f736e;
+  --card-bg: #ffffff;
+  --border-color: #e2e9e6;
+  --border-strong: #c9d6d1;
+  --input-bg: #ffffff;
+
+  /* Elevation */
+  --shadow-sm:
+    0 1px 2px rgba(20, 45, 40, 0.06), 0 1px 3px rgba(20, 45, 40, 0.04);
+  --shadow-md:
+    0 6px 18px rgba(20, 45, 40, 0.08), 0 2px 6px rgba(20, 45, 40, 0.05);
+  --shadow-lg:
+    0 16px 40px rgba(20, 45, 40, 0.14), 0 4px 12px rgba(20, 45, 40, 0.08);
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --navbar-height: 64px;
+  --content-max: 1180px;
+
+  /* Legacy alias kept so the buddy stylesheet keeps working */
+  --buddy-accent: var(--brand);
+  --buddy-accent-deep: var(--brand-deep);
+}
+
+[data-bs-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-color: #12201f;
+  --bg-elevated: #1c2d2c;
+  --text-color: #f2ede4;
+  --text-muted: rgba(242, 237, 228, 0.66);
+  --card-bg: #1c2d2c;
+  --border-color: #2f4744;
+  --border-strong: #40605c;
+  --input-bg: #162524;
+  --brand: #2fa58b;
+  --brand-deep: #3cbe9f;
+  --brand-soft: rgba(47, 165, 139, 0.14);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Base ---------- */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--navbar-height) + 16px);
+}
+
+body {
+  color: var(--text-color);
+  background: var(--bg-color);
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+::selection {
+  background: var(--brand);
+  color: #fff;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+a {
+  color: var(--brand);
+}
+
+a:hover {
+  color: var(--brand-deep);
+}
+
+/* Skip link (keyboard users) */
+.skip-link {
+  position: fixed;
+  top: -60px;
+  left: 16px;
+  z-index: 3000;
+  padding: 10px 16px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  background: var(--brand);
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.18s ease;
+}
+
+.skip-link:focus {
+  top: 0;
+  color: #fff;
+}
+
+/* Shared focus ring */
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- Navbar (Bootstrap .navbar; only brand pieces below) ---------- */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text-color);
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--brand), var(--brand-deep));
+  color: #fff;
+  font-size: 1.05rem;
+  box-shadow: 0 4px 12px rgba(23, 125, 104, 0.35);
+}
+
+.brand:hover {
+  color: var(--text-color);
+}
+
+.brand-name b {
+  color: var(--brand);
+}
+
+.site-navbar form .form-control {
+  min-width: 160px;
+}
+
+.theme-toggle {
+  width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 575.98px) {
+  .brand-name {
+    display: none;
+  }
+}
+
+/* ---------- Buttons ----------
+   Standard Bootstrap buttons; only the brand gradient for .btn-success
+   and the pill shape are customized, via Bootstrap's own variables. */
+.btn {
+  --bs-btn-border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.btn-success {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--brand);
+  --bs-btn-border-color: var(--brand);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--brand-deep);
+  --bs-btn-hover-border-color: var(--brand-deep);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--brand-deep);
+  --bs-btn-active-border-color: var(--brand-deep);
+  background: linear-gradient(135deg, var(--brand), var(--brand-deep));
+  border: 0;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(23, 125, 104, 0.28);
+}
+
+.btn-success:hover {
+  color: #fff;
+  box-shadow: 0 10px 22px rgba(23, 125, 104, 0.36);
+  transform: translateY(-1px);
+}
+
+/* ---------- Listing card (Bootstrap .card + media/title pieces) ---------- */
+.listing-card {
+  background: var(--card-bg);
+  border-radius: var(--radius-md);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.listing-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.listing-media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--border-color);
+  aspect-ratio: 4 / 3;
+}
+
+.listing-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.listing-card:hover .listing-media img {
+  transform: scale(1.06);
+}
+
+.listing-media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 40%;
+  background: linear-gradient(to top, rgba(10, 25, 22, 0.45), transparent);
+  pointer-events: none;
+  opacity: 0.85;
+  transition: opacity 0.25s ease;
+}
+
+.listing-card:hover .listing-media::after {
+  opacity: 1;
+}
+
+.listing-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 12px 4px 6px;
+}
+
+.listing-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-color);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+}
+
+.listing-title a {
+  color: inherit;
+  text-decoration: none;
+  /* Stretch the title link across the whole card so the card is clickable,
+     while the heart button stays separately clickable above it (z-index 2). */
+  position: static;
+}
+
+.listing-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-md);
+}
+
+.listing-title a:hover {
+  color: var(--brand);
+}
+
+.listing-location {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 3px 0 8px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.listing-price {
+  margin-top: auto;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.listing-price b {
+  color: var(--text-color);
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+/* Wishlist heart */
+.heart-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #3a4a47;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.heart-btn:hover {
+  transform: scale(1.1);
+  color: #e81123;
+  background: #fff;
+}
+
+.heart-btn.is-saved {
+  color: #e81123;
+}
+
+.heart-btn.is-saved i {
+  animation: heart-pop 0.35s ease;
+}
+
+.heart-btn:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@keyframes heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ---------- Forms (Bootstrap .form-control/.row grid; helpers only) ---------- */
+.form-shell {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.char-count.is-over {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.image-preview {
+  margin-top: 12px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  background: var(--border-color);
+  aspect-ratio: 16 / 9;
+  display: none;
+}
+
+.image-preview.is-visible {
+  display: block;
+}
+
+.image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------- Footer (Bootstrap container/row; link pieces only) ---------- */
+.footer-heading {
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.footer-link {
+  color: var(--text-color);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.18s ease;
+}
+
+.footer-link:hover {
+  color: var(--brand);
+  text-decoration: none;
+}
+
+.footer-social a {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+  font-size: 1rem;
+  text-decoration: none;
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.footer-social a:hover {
+  color: #fff;
+  background: var(--brand);
+  border-color: var(--brand);
+  transform: translateY(-2px);
+}
+
+/* ---------- Shared page helpers ---------- */
+.page-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 550;
+  text-decoration: none;
+  transition:
+    color 0.18s ease,
+    gap 0.18s ease;
+}
+
+.back-link:hover {
+  color: var(--brand);
+  gap: 11px;
+}
+
+/* ---------- Empty state ---------- */
+.empty-state {
+  border: 1px dashed var(--border-strong);
+}
+
+.empty-state .empty-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 1.7rem;
+}
+
+.empty-state h2,
+.empty-state h4 {
+  font-size: 1.3rem;
+  margin: 0 0 8px;
+}
+
+.empty-state p {
+  max-width: 420px;
+  margin: 0 auto 20px;
+  color: var(--text-muted);
+}
+
+/* ---------- Toast stack (Bootstrap .toast items are built in main.js) ---------- */
+.toast-stack {
+  z-index: 2000;
+  pointer-events: none;
+}
+
+.toast-stack .toast {
+  pointer-events: auto;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =====================================================================
+   Page-specific styles
+   ===================================================================== */
+
+/* ---------- Landing: hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  min-height: 480px;
+  display: flex;
+  align-items: center;
+  background: #142a27;
+  isolation: isolate;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  transform: scale(1.02);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    100deg,
+    rgba(12, 28, 26, 0.9) 0%,
+    rgba(16, 52, 46, 0.72) 45%,
+    rgba(16, 52, 46, 0.18) 100%
+  );
+}
+
+.hero-inner {
+  padding: 48px 40px;
+  max-width: 640px;
+  color: #fff;
+}
+
+.hero-badge {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(8px);
+  color: #fff;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  line-height: 1.08;
+  margin: 16px 0 14px;
+  letter-spacing: -0.03em;
+}
+
+.hero h1 em {
+  font-style: normal;
+  color: #9be7cf;
+}
+
+.hero p.hero-lead {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.86);
+  max-width: 520px;
+  margin: 0 0 26px;
+}
+
+.hero-search {
+  max-width: 540px;
+  flex-wrap: nowrap;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg) !important;
+}
+
+.hero-search .input-group-text {
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill) !important;
+  border: 0;
+  background: var(--bg-elevated) !important;
+  color: var(--text-muted);
+  padding-left: 18px;
+  padding-right: 6px;
+}
+
+.hero-search .form-control {
+  border: 0 !important;
+  background: var(--bg-elevated) !important;
+  color: var(--text-color) !important;
+  box-shadow: none !important;
+  min-width: 0;
+}
+
+.hero-search .form-control::placeholder {
+  color: var(--text-muted);
+}
+
+.hero-search .form-control:focus {
+  background: var(--bg-elevated) !important;
+}
+
+.hero-search > .btn {
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0 !important;
+  flex: 0 0 auto;
+  box-shadow: none;
+}
+
+.hero-stats li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hero-stats strong {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.hero-stats span {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+@media (max-width: 767.98px) {
+  .hero {
+    min-height: 0;
+    border-radius: var(--radius-md);
+  }
+
+  .hero-inner {
+    padding: 32px 20px 28px;
+  }
+
+  .hero-search {
+    flex-wrap: nowrap;
+  }
+
+  .hero-search .btn-text {
+    display: none;
+  }
+
+  .hero-search > .btn {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* ---------- Landing: feature cards ---------- */
+.feature-card {
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--brand);
+}
+
+.feature-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 1.15rem;
+}
+
+.feature-card h3 {
+  font-size: 1.05rem;
+  margin: 0 0 6px;
+}
+
+.feature-card p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* ---------- Landing: host CTA ---------- */
+.host-cta {
+  position: relative;
+  overflow: hidden;
+  margin-top: 56px;
+  padding: 44px 32px;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(
+      ellipse at 15% 20%,
+      rgba(47, 165, 139, 0.28),
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 85% 80%,
+      rgba(233, 160, 63, 0.2),
+      transparent 50%
+    ),
+    var(--card-bg);
+  border: 1px solid var(--border-color);
+}
+
+.host-cta h2 {
+  font-size: clamp(1.4rem, 2.8vw, 1.9rem);
+  margin: 0 0 8px;
+}
+
+.host-cta p {
+  max-width: 520px;
+  margin: 0 auto 22px;
+  color: var(--text-muted);
+}
+
+/* ---------- Listing show ---------- */
+.gallery {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--border-color);
+  aspect-ratio: 16 / 10;
+}
+
+.gallery img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gallery .heart-btn {
+  top: 16px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  font-size: 1.15rem;
+}
+
+.show-title {
+  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+  line-height: 1.15;
+  margin: 0 0 10px;
+}
+
+.show-location {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  margin: 0 0 22px;
+}
+
+.show-description {
+  font-size: 1.02rem;
+  line-height: 1.7;
+  color: var(--text-color);
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+/* Booking sidebar: sticky offset under the sticky navbar */
+.booking-card {
+  top: calc(var(--navbar-height) + 20px);
+}
+
+.booking-price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.booking-price .amount {
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.booking-price .per {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.booking-note {
+  margin: 0 0 18px;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+}
+
+.booking-fineprint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+@media (max-width: 991.98px) {
+  .booking-card {
+    position: static;
+  }
+}
+
+/* ---------- Error page ---------- */
+.error-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 64px 24px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.error-code {
+  font-size: clamp(4rem, 12vw, 6.5rem);
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  background: linear-gradient(135deg, var(--brand), var(--brand-deep));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 12px;
+}
+
+.error-page h1 {
+  font-size: 1.5rem;
+  margin: 0 0 8px;
+}
+
+.error-page p {
+  color: var(--text-muted);
+  margin: 0 0 24px;
+}
+
+/* Subtle success badges on the show page -> match .meta-pill look */
+.text-bg-success-subtle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--brand-soft) !important;
+  color: var(--brand) !important;
+  border-radius: var(--radius-pill);
+  font-size: 0.84rem;
+}
+
+.text-bg-success-subtle i {
+  font-size: 0.85rem;
+}
+
+/* Show page action buttons: full width inside the sticky booking card */
+.booking-card .btn {
+  width: 100%;
+}
+
+.booking-card form.d-grid,
+.booking-card form.mt-2 {
+  width: 100%;
+}
+
+/* Listing-card in grid is a Bootstrap card; ensure hover lift works */
+.listing-item .listing-card.card:hover .listing-media img {
+  transform: scale(1.06);
+}
+
+/* ---------- Listing index search (input-group) as a pill ---------- */
+section > form.input-group {
+  flex-wrap: nowrap;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+section > form.input-group .input-group-text {
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill) !important;
+  border: 1px solid var(--border-color);
+  border-right: 0;
+  background: var(--card-bg);
+  color: var(--text-muted);
+  padding-left: 18px;
+  padding-right: 6px;
+}
+
+section > form.input-group .form-control {
+  border: 1px solid var(--border-color);
+  border-left: 0;
+  background: var(--card-bg);
+  color: var(--text-color);
+  min-width: 0;
+}
+
+section > form.input-group .form-control:focus {
+  box-shadow: none;
+  border-color: var(--brand);
+  border-left: 0;
+}
+
+section > form.input-group > .btn {
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0 !important;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 575.98px) {
+  section > form.input-group .btn-text {
+    display: none;
+  }
+
+  section > form.input-group > .btn {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* ---------- Toast messages built by main.js ---------- */
+.toast-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: var(--radius-pill);
+  background: #192b29;
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 550;
+  box-shadow: var(--shadow-lg);
+  pointer-events: auto;
+  animation: toast-in 0.28s ease both;
+}
+
+.toast-message i {
+  color: #6ee7b7;
+}
+
+.toast-message.leaving {
+  animation: toast-out 0.24s ease both;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes toast-out {
+  to { opacity: 0; transform: translateY(8px) scale(0.97); }
+}
+
+/* ---------- Hero search on small screens: keep the input readable ---------- */
+@media (max-width: 767.98px) {
+  .hero-search .form-control {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 1%;
+  }
+
+  .hero-search .form-control::placeholder {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hero-search > .btn {
+    flex: 0 0 auto;
+  }
+}

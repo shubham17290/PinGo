@@ -1,0 +1,190 @@
+<% layout("/layouts/boilerplate") %>
+<% pageTitle = "Find your next escape"; %>
+
+<%
+  const items = Array.isArray(featuredListings) ? featuredListings : [];
+  const total = typeof totalListings === 'number' ? totalListings : items.length;
+  const fmtPrice = (n) => Number(n || 0).toLocaleString("en-IN");
+  const PLACEHOLDER = "https://images.unsplash.com/photo-1625505826533-5c80aca7d157?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80";
+  const heroImage = (items[0] && items[0].image) || PLACEHOLDER;
+  const countries = new Set(items.map((l) => l.country).filter(Boolean));
+%>
+
+<div class="container">
+
+  <%# ---- Hero ---- %>
+  <section class="hero" aria-labelledby="hero-heading">
+    <img
+      src="<%= heroImage %>"
+      alt=""
+      aria-hidden="true"
+      class="hero-bg"
+      referrerpolicy="no-referrer"
+      onerror="this.onerror=null;this.src='<%= PLACEHOLDER %>'"
+    />
+    <div class="hero-inner">
+      <span class="badge rounded-pill hero-badge fw-normal py-2 px-3">
+        <i class="fa-solid fa-compass" aria-hidden="true"></i>
+        ExplorarLust — stays worth remembering
+      </span>
+      <h1 id="hero-heading">Find your next <em>escape.</em></h1>
+      <p class="hero-lead">
+        Mountain cabins, beach houses, treehouses and hidden gems — listed by
+        people who love them. One place to browse, save, and share them.
+      </p>
+
+      <form class="input-group input-group-lg shadow-lg mb-4 hero-search" action="/listings" method="GET" role="search">
+        <span class="input-group-text bg-body border-end-0"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
+        <input
+          type="search"
+          name="search"
+          class="form-control border-start-0 ps-0"
+          placeholder="Try “Goa”, “cabin” or “Italy”…"
+          aria-label="Search stays by destination, title or country"
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-success" aria-label="Search stays">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span class="btn-text ms-1">Search</span>
+        </button>
+      </form>
+
+      <% if (total) { %>
+        <ul class="list-unstyled d-flex flex-wrap gap-4 mb-4">
+          <li>
+            <strong><%= total %></strong>
+            <span><%= total === 1 ? 'stay' : 'stays' %> listed</span>
+          </li>
+          <% if (countries.size > 1) { %>
+            <li>
+              <strong><%= countries.size %>+</strong>
+              <span>countries</span>
+            </li>
+          <% } %>
+          <li>
+            <strong>INR</strong>
+            <span>prices per night</span>
+          </li>
+        </ul>
+      <% } %>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/listings" class="btn btn-outline-light btn-lg">
+          <i class="fa-solid fa-list" aria-hidden="true"></i>Browse all stays
+        </a>
+        <a href="/listings/new" class="btn btn-lg btn-success">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i>List your stay
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <%# ---- Why ExplorarLust ---- %>
+  <section class="mt-5" aria-labelledby="why-heading">
+    <div class="text-center mb-4">
+      <div>
+        <h2 id="why-heading">Why ExplorarLust?</h2>
+        <p>Everything a traveller needs, in one small place.</p>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-12 col-md-4">
+        <div class="card feature-card h-100 p-4 shadow-sm">
+          <div class="feature-icon"><i class="fa-solid fa-compass" aria-hidden="true"></i></div>
+          <h3>Discover stays</h3>
+          <p>Browse cabins, villas, treehouses and beach stays — then search by place, city or country to find your corner of calm.</p>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="card feature-card h-100 p-4 shadow-sm">
+          <div class="feature-icon"><i class="fa-solid fa-heart" aria-hidden="true"></i></div>
+          <h3>Save your favourites</h3>
+          <p>Tap the heart on any stay to keep it in your wishlist, right on this device — your shortlist, always one tap away.</p>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="card feature-card h-100 p-4 shadow-sm">
+          <div class="feature-icon"><i class="fa-solid fa-plane" aria-hidden="true"></i></div>
+          <h3>Ask the Travel Buddy</h3>
+          <p>Not sure where to start? Ask Buddy about stays, places and prices in INR — like “Find a stay under ₹3000”.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <%# ---- Featured stays ---- %>
+  <section class="mt-5" aria-labelledby="featured-heading">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+      <div>
+        <h2 id="featured-heading">Featured stays</h2>
+        <p>A few hand-picked favourites to get you started.</p>
+      </div>
+      <a href="/listings" class="btn btn-outline-success btn-sm">
+        View all listings <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <% if (items.length === 0) { %>
+      <div class="empty-state card text-center py-5 px-3">
+        <div class="empty-icon"><i class="fa-regular fa-compass" aria-hidden="true"></i></div>
+        <h4>No stays listed yet</h4>
+        <p>Be the first to share a place worth remembering.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <a href="/listings/new" class="btn btn-success"><i class="fa-solid fa-plus" aria-hidden="true"></i>Create a listing</a>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+        <% for (const listing of items) { %>
+          <div class="col">
+            <article class="card listing-card h-100 border-0 shadow-sm overflow-hidden">
+              <a href="/listings/<%= listing._id %>" class="listing-media" tabindex="-1" aria-hidden="true">
+                <img
+                  src="<%= listing.image || PLACEHOLDER %>"
+                  alt=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                  onerror="this.onerror=null;this.src='<%= PLACEHOLDER %>'"
+                />
+              </a>
+
+              <button
+                type="button"
+                class="heart-btn"
+                aria-label="Save <%= listing.title %> to wishlist"
+                aria-pressed="false"
+                data-listing-id="<%= listing._id %>"
+                data-listing-title="<%= listing.title %>"
+              >
+                <i class="fa-regular fa-heart" aria-hidden="true"></i>
+              </button>
+
+              <div class="card-body listing-body">
+                <h3 class="listing-title" title="<%= listing.title %>">
+                  <a href="/listings/<%= listing._id %>"><%= listing.title %></a>
+                </h3>
+                <p class="listing-location" title="<%= listing.location %><%= listing.country ? ', ' + listing.country : '' %>">
+                  <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                  <%= listing.location %><% if (listing.country) { %>, <%= listing.country %><% } %>
+                </p>
+                <p class="listing-price mb-0">
+                  <b>&#8377;<%= fmtPrice(listing.price) %></b> <span>/ night</span>
+                </p>
+              </div>
+            </article>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+  </section>
+
+  <%# ---- Host CTA ---- %>
+  <section class="host-cta text-center" aria-labelledby="host-heading">
+    <span class="page-eyebrow d-flex justify-content-center"><i class="fa-solid fa-house-chimney" aria-hidden="true"></i>Hosting</span>
+    <h2 id="host-heading">Have a place worth sharing?</h2>
+    <p>List your cabin, villa or spare room on ExplorarLust in under a minute — title, a few details, and your place is live.</p>
+    <a href="/listings/new" class="btn btn-success btn-lg">
+      <i class="fa-solid fa-plus" aria-hidden="true"></i>Create a listing
+    </a>
+  </section>
+
+</div>

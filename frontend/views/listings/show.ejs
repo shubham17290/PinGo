@@ -1,0 +1,166 @@
+<% layout("/layouts/boilerplate") %>
+<% pageTitle = listing.title; %>
+
+<%
+  const PLACEHOLDER = "https://images.unsplash.com/photo-1625505826533-5c80aca7d157?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80";
+  const price = Number(listing.price || 0);
+  const fmtPrice = price.toLocaleString("en-IN");
+  const locationStr = [listing.location, listing.country].filter(Boolean).join(", ");
+  const related = Array.isArray(relatedListings) ? relatedListings : [];
+  const listedDate = listing.createdAt
+    ? new Date(listing.createdAt).toLocaleDateString("en-IN", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      })
+    : null;
+%>
+
+<div class="container">
+
+  <a href="/listings" class="back-link mt-4">
+    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>Back to all listings
+  </a>
+
+  <div class="row g-4">
+    <%# ---- Main column ---- %>
+    <div class="col-12 col-lg-8">
+      <div class="gallery">
+        <img
+          src="<%= listing.image || PLACEHOLDER %>"
+          alt="<%= listing.title %>"
+          referrerpolicy="no-referrer"
+          onerror="this.onerror=null;this.src='<%= PLACEHOLDER %>'"
+        />
+        <button
+          type="button"
+          class="heart-btn"
+          aria-label="Save <%= listing.title %> to wishlist"
+          aria-pressed="false"
+          data-listing-id="<%= listing._id %>"
+          data-listing-title="<%= listing.title %>"
+        >
+          <i class="fa-regular fa-heart" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="mt-4">
+        <h1 class="show-title"><%= listing.title %></h1>
+        <% if (locationStr) { %>
+          <p class="show-location">
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i><%= locationStr %>
+          </p>
+        <% } %>
+
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <% if (price) { %>
+            <span class="badge rounded-pill text-bg-success-subtle fw-semibold py-2 px-3"><i class="fa-solid fa-tag" aria-hidden="true"></i>&#8377;<%= fmtPrice %> / night</span>
+          <% } %>
+          <% if (listing.country) { %>
+            <span class="badge rounded-pill text-bg-success-subtle fw-semibold py-2 px-3"><i class="fa-solid fa-earth-asia" aria-hidden="true"></i><%= listing.country %></span>
+          <% } %>
+          <% if (listedDate) { %>
+            <span class="badge rounded-pill text-bg-success-subtle fw-semibold py-2 px-3"><i class="fa-regular fa-calendar" aria-hidden="true"></i>Listed <%= listedDate %></span>
+          <% } %>
+        </div>
+
+        <% if (listing.description) { %>
+          <section class="mt-4">
+            <h2>About this stay</h2>
+            <p class="show-description"><%= listing.description %></p>
+          </section>
+        <% } %>
+      </div>
+    </div>
+
+    <%# ---- Sidebar: price + actions ---- %>
+    <aside class="col-12 col-lg-4" aria-label="Stay details and actions">
+    <div class="card booking-card shadow-sm p-4 position-sticky">
+      <% if (price) { %>
+        <div class="booking-price">
+          <span class="amount">&#8377;<%= fmtPrice %></span>
+          <span class="per">/ night</span>
+        </div>
+        <p class="booking-note">Prices are in Indian rupees (INR).</p>
+      <% } else { %>
+        <div class="booking-price">
+          <span class="amount">—</span>
+        </div>
+        <p class="booking-note">Price not set for this stay.</p>
+      <% } %>
+
+      <% if (locationStr) { %>
+        <a
+          class="btn btn-outline-success w-100 mb-2"
+          href="https://www.google.com/maps/search/?api=1&query=<%= encodeURIComponent(locationStr) %>"
+          target="_blank"
+          rel="noopener"
+        >
+          <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>View on map
+        </a>
+      <% } %>
+
+      <a href="/listings/<%= listing._id %>/edit" class="btn btn-success w-100 mb-2">
+        <i class="fa-solid fa-pen" aria-hidden="true"></i>Edit listing
+      </a>
+
+      <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE" class="d-grid">
+        <button type="submit" class="btn btn-outline-danger">
+          <i class="fa-solid fa-trash" aria-hidden="true"></i>Delete listing
+        </button>
+      </form>
+
+      <hr class="my-3" />
+      <p class="booking-fineprint">
+        <i class="fa-solid fa-circle-info mt-1" aria-hidden="true"></i>
+        <span>ExplorarLust doesn’t complete bookings. Contact the host through the listing to arrange your stay.</span>
+      </p>
+    </div>
+    </aside>
+  </div>
+
+  <%# ---- Related stays ---- %>
+  <% if (related.length) { %>
+    <section class="mt-5" aria-labelledby="related-heading">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+          <h2 id="related-heading">You might also like</h2>
+          <p>More stays worth a look.</p>
+        </div>
+        <a href="/listings" class="btn btn-outline-success btn-sm">
+          View all <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+        <% related.forEach((item) => { %>
+          <div class="col">
+            <article class="card listing-card h-100 border-0 shadow-sm overflow-hidden">
+              <a href="/listings/<%= item._id %>" class="listing-media" tabindex="-1" aria-hidden="true">
+                <img
+                  src="<%= item.image || PLACEHOLDER %>"
+                  alt=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                  onerror="this.onerror=null;this.src='<%= PLACEHOLDER %>'"
+                />
+              </a>
+              <div class="card-body listing-body">
+                <h3 class="listing-title" title="<%= item.title %>">
+                  <a href="/listings/<%= item._id %>"><%= item.title %></a>
+                </h3>
+                <p class="listing-location" title="<%= item.location %><%= item.country ? ', ' + item.country : '' %>">
+                  <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                  <%= item.location %><% if (item.country) { %>, <%= item.country %><% } %>
+                </p>
+                <p class="listing-price mb-0">
+                  <b>&#8377;<%= Number(item.price || 0).toLocaleString("en-IN") %></b> <span>/ night</span>
+                </p>
+              </div>
+            </article>
+          </div>
+        <% }); %>
+      </div>
+    </section>
+  <% } %>
+
+</div>
