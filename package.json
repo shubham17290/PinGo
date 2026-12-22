@@ -1,0 +1,22 @@
+{
+  "name": "01-explorarlust",
+  "version": "1.0.0",
+  "description": "",
+  "main": "backend/app.js",
+  "scripts": {
+    "start": "node backend/app.js",
+    "seed": "node backend/seed/index.js",
+    "test": "node --check backend/app.js && node --check backend/models/listing.js && node --check backend/config/db.js && node --check backend/seed/index.js && node --check frontend/public/js/main.js && node --check frontend/public/js/openrouter-buddy.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "ejs-mate": "^4.0.0",
+    "express": "^5.3.0",
+    "method-override": "^3.0.0",
+    "mongoose": "^9.13.6"
+  }
+}
