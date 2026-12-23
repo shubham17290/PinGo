@@ -1,5 +1,5 @@
 /* =====================================================================
-   ExplorarLust — client-side interactions
+   PinGo — client-side interactions
    ===================================================================== */
 (() => {
   const FALLBACK_IMAGE =
@@ -83,7 +83,7 @@
     });
 
   /* ---------- Wishlist (localStorage) ---------- */
-  const WISHLIST_KEY = "explorarlust-wishlist";
+  const WISHLIST_KEY = "pingo-wishlist";
   function loadWishlist() {
     try {
       const v = JSON.parse(localStorage.getItem(WISHLIST_KEY) || "[]");

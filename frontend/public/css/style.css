@@ -1,5 +1,5 @@
 /* =====================================================================
-   ExplorarLust — shared stylesheet
+   PinGo — shared stylesheet
    Bootstrap 5.3 (loaded first) provides the layout, grid, navbar, cards,
    buttons, forms, alerts, badges and utilities. This file only maps the
    brand theme onto Bootstrap's CSS variables and keeps styles for the
@@ -448,7 +448,101 @@ a:hover {
   display: block;
 }
 
-/* ---------- Footer (Bootstrap container/row; link pieces only) ---------- */
+/* ---------- Footer ---------- */
+.site-footer {
+  margin-top: 56px;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 32px 48px;
+  padding-top: 44px;
+  padding-bottom: 32px;
+}
+
+.footer-brand p {
+  margin: 14px 0 0;
+  max-width: 340px;
+  line-height: 1.6;
+}
+
+.footer-social {
+  display: flex;
+  gap: 10px;
+}
+
+.footer-col h3 {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-color);
+  margin: 0 0 14px;
+}
+
+.footer-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 18px;
+  padding-bottom: 22px;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.88rem;
+}
+
+/* Keep the button clear of the fixed Ask Buddy button (bottom-right). */
+@media (min-width: 768px) {
+  .footer-bottom {
+    padding-right: 172px;
+  }
+}
+
+#back-to-top {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-color);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+#back-to-top:hover {
+  color: var(--brand);
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+@media (max-width: 767.98px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
 .footer-heading {
   letter-spacing: 0.08em;
   color: var(--text-muted);
