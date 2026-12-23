@@ -3,9 +3,6 @@
 
 <%
   const L = typeof listing !== 'undefined' && listing ? listing : {};
-  const val = (k) => (L[k] !== undefined && L[k] !== null ? L[k] : '');
-  const errs = typeof errors !== 'undefined' && Array.isArray(errors) ? errors : [];
-  const errText = errs.map((e) => (typeof e === 'string' ? e : e.msg));
 %>
 
 <div class="container">
@@ -22,126 +19,10 @@
         <p class="text-body-secondary mb-0">Update the details below and save your changes.</p>
       </div>
 
-      <% if (errText.length) { %>
-        <div class="alert alert-danger d-flex gap-3" role="alert">
-          <i class="fa-solid fa-circle-exclamation mt-1" aria-hidden="true"></i>
-          <div>
-            <strong>Please fix the following:</strong>
-            <ul class="mb-0">
-              <% errText.forEach((msg) => { %>
-                <li><%= msg %></li>
-              <% }); %>
-            </ul>
-          </div>
-        </div>
-      <% } %>
+      <%- include("_form-errors.ejs") %>
 
-      <form method="POST" action="/listings/<%= L._id %>?_method=PUT" novalidate id="listing-form">
-        <div class="row g-3">
-
-          <div class="col-12">
-            <label for="title" class="form-label">Title <span aria-hidden="true" class="text-danger">*</span></label>
-            <input
-              id="title"
-              name="title"
-              type="text"
-              class="form-control"
-              placeholder="e.g. Cozy Beachfront Cottage"
-              maxlength="80"
-              required
-              value="<%= val('title') %>"
-              data-counter="titleCount"
-            />
-            <div class="d-flex justify-content-between gap-2">
-              <span class="form-text">Give it a short, memorable name.</span>
-              <span class="char-count" id="titleCount">0 / 80</span>
-            </div>
-          </div>
-
-          <div class="col-12">
-            <label for="description" class="form-label">Description <span aria-hidden="true" class="text-danger">*</span></label>
-            <textarea
-              id="description"
-              name="description"
-              class="form-control"
-              rows="5"
-              maxlength="1000"
-              required
-              placeholder="Describe the space, the view and what makes it special…"
-              data-counter="descCount"
-            ><%= val('description') %></textarea>
-            <div class="d-flex justify-content-between gap-2">
-              <span class="form-text">Up to 1000 characters.</span>
-              <span class="char-count" id="descCount">0 / 1000</span>
-            </div>
-          </div>
-
-          <div class="col-12">
-            <label for="image" class="form-label">Image URL <span aria-hidden="true" class="text-danger">*</span></label>
-            <input
-              id="image"
-              name="image"
-              type="url"
-              class="form-control"
-              placeholder="https://example.com/photo.jpg"
-              required
-              value="<%= val('image') %>"
-              data-preview="imagePreview"
-            />
-            <span class="form-text">Paste a direct link to a photo of your stay.</span>
-            <div class="image-preview" id="imagePreview" aria-hidden="true">
-              <img alt="" src="" />
-            </div>
-          </div>
-
-          <div class="col-md-6">
-            <label for="price" class="form-label">Price per night (INR) <span aria-hidden="true" class="text-danger">*</span></label>
-            <div class="input-group">
-              <span class="input-group-text">&#8377;</span>
-              <input
-                id="price"
-                name="price"
-                type="number"
-                class="form-control"
-                min="0"
-                step="1"
-                placeholder="1200"
-                required
-                value="<%= val('price') %>"
-              />
-            </div>
-            <span class="form-text">Numbers only, in Indian rupees.</span>
-          </div>
-
-          <div class="col-md-6">
-            <label for="location" class="form-label">Location <span aria-hidden="true" class="text-danger">*</span></label>
-            <input
-              id="location"
-              name="location"
-              type="text"
-              class="form-control"
-              placeholder="e.g. Goa"
-              maxlength="80"
-              required
-              value="<%= val('location') %>"
-            />
-            <span class="form-text">City, town or area.</span>
-          </div>
-
-          <div class="col-12">
-            <label for="country" class="form-label">Country <span aria-hidden="true" class="text-danger">*</span></label>
-            <input
-              id="country"
-              name="country"
-              type="text"
-              class="form-control"
-              placeholder="e.g. India"
-              maxlength="80"
-              required
-              value="<%= val('country') %>"
-            />
-          </div>
-        </div>
+      <form method="POST" action="/listings/<%= L._id %>?_method=PUT" id="listing-form">
+        <%- include("_form-fields.ejs") %>
 
         <div class="d-flex flex-wrap gap-2 mt-4 pt-4 border-top">
           <button type="submit" class="btn btn-success btn-lg flex-fill">

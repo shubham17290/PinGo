@@ -29,6 +29,7 @@ app.use((req, res, next) => {
 const connectDB = require("./config/db.js");
 const wrapAsync = require("./utils/wrapAsync.js");
 const ExpressError = require("./utils/ExpressError.js");
+const { validateListing } = require("./middleware.js");
 
 // One common not-found message for every unmatched/invalid request.
 const NOT_FOUND_MESSAGE =
@@ -47,39 +48,24 @@ function isValidId(id) {
   return mongoose.isValidObjectId(id);
 }
 
-// pickListing(body): picks and cleans the listing fields from the request body
-function pickListing(body = {}) {
-  // Coerce every text field to a trimmed string so non-string input
-  // (numbers/objects from a JSON body) can't reach Mongoose casting
-  // and surface as a plain 500 instead of a form validation error.
-  const str = (v) => (v === undefined || v === null ? "" : String(v).trim());
-  return {
-    title: str(body.title),
-    description: str(body.description),
-    image: str(body.image),
-    price:
-      body.price === "" || body.price === undefined || body.price === null
-        ? undefined
-        : Number(body.price),
-    location: str(body.location),
-    country: str(body.country)
-  };
+// assertValidId(id): throw the common 404 unless id is a valid ObjectId.
+// Shared by the show/edit/update/delete routes.
+function assertValidId(id) {
+  if (!isValidId(id)) throw new ExpressError(404, NOT_FOUND_MESSAGE);
 }
 
-// validateListing(data): returns validation error messages (empty array = valid)
-function validateListing(data) {
-  const errors = [];
-  if (!data.title) errors.push("Title is required.");
-  if (!data.description) errors.push("Description is required.");
-  if (!data.image) errors.push("Image is required.");
-  if (data.price === undefined || Number.isNaN(data.price)) {
-    errors.push("Price is required and must be a number.");
-  } else if (data.price < 0) {
-    errors.push("Price cannot be negative.");
-  }
-  if (!data.location) errors.push("Location is required.");
-  if (!data.country) errors.push("Country is required.");
-  return errors;
+// getListingOr404(id): fetch a listing or throw the common 404.
+// Shared by the show and edit routes.
+async function getListingOr404(id) {
+  assertValidId(id);
+  const listing = await Listing.findById(id);
+  if (!listing) throw new ExpressError(404, NOT_FOUND_MESSAGE);
+  return listing;
+}
+
+// sendJsonError(res, status, message): one shape for every API error response.
+function sendJsonError(res, status, message) {
+  return res.status(status).json({ error: message });
 }
 
 // Landing page - introduction to PinGo with a few featured stays
@@ -111,10 +97,11 @@ function limitBuddyRequests(req, res, next) {
       "Retry-After",
       String(Math.ceil((windowMs - (now - limit.startedAt)) / 1000))
     );
-    return res.status(429).json({
-      error:
-        "The buddy is getting a lot of questions. Please try again in a moment."
-    });
+    return sendJsonError(
+      res,
+      429,
+      "The buddy is getting a lot of questions. Please try again in a moment."
+    );
   }
 
   limit.count += 1;
@@ -131,15 +118,16 @@ function limitBuddyRequests(req, res, next) {
 app.post("/api/buddy/chat", limitBuddyRequests, async (req, res) => {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) {
-    return res.status(503).json({
-      error:
-        "The travel buddy is not connected yet. Set OPENROUTER_API_KEY on the server."
-    });
+    return sendJsonError(
+      res,
+      503,
+      "The travel buddy is not connected yet. Set OPENROUTER_API_KEY on the server."
+    );
   }
 
   const incomingMessages = req.body?.messages;
   if (!Array.isArray(incomingMessages) || incomingMessages.length === 0) {
-    return res.status(400).json({ error: "Send a message to start chatting." });
+    return sendJsonError(res, 400, "Send a message to start chatting.");
   }
 
   const submittedMessages = incomingMessages.slice(-12);
@@ -152,15 +140,17 @@ app.post("/api/buddy/chat", limitBuddyRequests, async (req, res) => {
       message.content.length <= 1200
   );
   if (submittedMessages.length === 0) {
-    return res.status(400).json({ error: "Send a message to start chatting." });
+    return sendJsonError(res, 400, "Send a message to start chatting.");
   }
   if (
     !validMessages ||
     submittedMessages[submittedMessages.length - 1].role !== "user"
   ) {
-    return res
-      .status(400)
-      .json({ error: "That message could not be sent. Please try again." });
+    return sendJsonError(
+      res,
+      400,
+      "That message could not be sent. Please try again."
+    );
   }
   const messages = submittedMessages.map(({ role, content }) => ({
     role,
@@ -242,26 +232,31 @@ app.post("/api/buddy/chat", limitBuddyRequests, async (req, res) => {
         openRouterResponse.status
       );
       const status = openRouterResponse.status === 429 ? 429 : 502;
-      return res.status(status).json({
-        error:
-          status === 429
-            ? "The buddy is getting a lot of questions. Please try again in a moment."
-            : "The travel buddy could not get a reply right now. Please try again shortly."
-      });
+      return sendJsonError(
+        res,
+        status,
+        status === 429
+          ? "The buddy is getting a lot of questions. Please try again in a moment."
+          : "The travel buddy could not get a reply right now. Please try again shortly."
+      );
     }
 
     const reply = completion?.choices?.[0]?.message?.content;
     if (typeof reply !== "string" || !reply.trim()) {
-      return res.status(502).json({
-        error: "The travel buddy returned an empty reply. Please try again."
-      });
+      return sendJsonError(
+        res,
+        502,
+        "The travel buddy returned an empty reply. Please try again."
+      );
     }
     return res.json({ reply: reply.trim() });
   } catch (error) {
     console.error("Travel buddy request failed:", error.name || "Error");
-    return res.status(502).json({
-      error: "The travel buddy could not connect. Please try again shortly."
-    });
+    return sendJsonError(
+      res,
+      502,
+      "The travel buddy could not connect. Please try again shortly."
+    );
   }
 });
 
@@ -295,23 +290,13 @@ app.get("/listings/new", (req, res) => {
   res.render("listings/new.ejs", { listing: {}, errors: [] });
 });
 
-// Create route - save the new listing from the form
+// Create route - save the new listing from the form (validateListing
+// middleware has already picked, cleaned and validated req.body)
 app.post(
   "/listings",
+  validateListing,
   wrapAsync(async (req, res) => {
-    const data = pickListing(req.body);
-    const errors = validateListing(data);
-    if (errors.length) {
-      return res.status(400).render("listings/new.ejs", {
-        // NaN price would render value="NaN"; blank it for the form.
-        listing: {
-          ...data,
-          price: Number.isFinite(data.price) ? data.price : ""
-        },
-        errors
-      });
-    }
-    const newListing = new Listing(data);
+    const newListing = new Listing(req.listingData);
     await newListing.save();
     res.redirect(`/listings/${newListing._id}`);
   })
@@ -321,10 +306,7 @@ app.post(
 app.get(
   "/listings/:id",
   wrapAsync(async (req, res) => {
-    const { id } = req.params;
-    if (!isValidId(id)) throw new ExpressError(404, NOT_FOUND_MESSAGE);
-    const listing = await Listing.findById(id);
-    if (!listing) throw new ExpressError(404, NOT_FOUND_MESSAGE);
+    const listing = await getListingOr404(req.params.id);
     // Related stays: same country first, then other recent stays (excluding this one).
     const relatedListings = await Listing.find({
       _id: { $ne: listing._id }
@@ -347,35 +329,22 @@ app.get(
 app.get(
   "/listings/:id/edit",
   wrapAsync(async (req, res) => {
-    const { id } = req.params;
-    if (!isValidId(id)) throw new ExpressError(404, NOT_FOUND_MESSAGE);
-    const listing = await Listing.findById(id);
-    if (!listing) throw new ExpressError(404, NOT_FOUND_MESSAGE);
+    const listing = await getListingOr404(req.params.id);
     res.render("listings/edit.ejs", { listing, errors: [] });
   })
 );
 
-// Update route - save the edited listing
+// Update route - save the edited listing (validateListing middleware has
+// already picked, cleaned and validated req.body)
 app.put(
   "/listings/:id",
+  validateListing,
   wrapAsync(async (req, res) => {
     const { id } = req.params;
-    if (!isValidId(id)) throw new ExpressError(404, NOT_FOUND_MESSAGE);
-    const data = pickListing(req.body);
-    const errors = validateListing(data);
-    if (errors.length) {
-      return res.status(400).render("listings/edit.ejs", {
-        listing: {
-          ...data,
-          price: Number.isFinite(data.price) ? data.price : "",
-          _id: id
-        },
-        errors
-      });
-    }
-    const listing = await Listing.findByIdAndUpdate(id, data, {
+    assertValidId(id);
+    const listing = await Listing.findByIdAndUpdate(id, req.listingData, {
       runValidators: true,
-      new: true
+      returnDocument: "after"
     });
     if (!listing) throw new ExpressError(404, NOT_FOUND_MESSAGE);
     res.redirect(`/listings/${id}`);
@@ -387,7 +356,7 @@ app.delete(
   "/listings/:id",
   wrapAsync(async (req, res) => {
     const { id } = req.params;
-    if (!isValidId(id)) throw new ExpressError(404, NOT_FOUND_MESSAGE);
+    assertValidId(id);
     await Listing.findByIdAndDelete(id);
     res.redirect("/listings");
   })

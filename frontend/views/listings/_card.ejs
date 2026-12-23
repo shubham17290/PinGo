@@ -1,0 +1,47 @@
+<%# Shared listing card, used by the index grid, landing featured stays
+    and the show page's related stays.
+    Expects: listing. Optional: showHeart (default true), imagePlaceholder. %>
+<%
+  const PLACEHOLDER = (typeof imagePlaceholder !== 'undefined' && imagePlaceholder)
+    || 'https://images.unsplash.com/photo-1625505826533-5c80aca7d157?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80';
+  const fmtPrice = (n) => Number(n || 0).toLocaleString("en-IN");
+  const withHeart = typeof showHeart !== 'undefined' ? showHeart : true;
+%>
+
+<article class="card listing-card h-100 border-0 shadow-sm overflow-hidden">
+  <a href="/listings/<%= listing._id %>" class="listing-media" tabindex="-1" aria-hidden="true">
+    <img
+      src="<%= listing.image || PLACEHOLDER %>"
+      alt=""
+      loading="lazy"
+      referrerpolicy="no-referrer"
+      onerror="this.onerror=null;this.src='<%= PLACEHOLDER %>'"
+    />
+  </a>
+
+  <% if (withHeart) { %>
+    <button
+      type="button"
+      class="heart-btn"
+      aria-label="Save <%= listing.title %> to wishlist"
+      aria-pressed="false"
+      data-listing-id="<%= listing._id %>"
+      data-listing-title="<%= listing.title %>"
+    >
+      <i class="fa-regular fa-heart" aria-hidden="true"></i>
+    </button>
+  <% } %>
+
+  <div class="card-body listing-body">
+    <h3 class="listing-title" title="<%= listing.title %>">
+      <a href="/listings/<%= listing._id %>"><%= listing.title %></a>
+    </h3>
+    <p class="listing-location" title="<%= listing.location %><%= listing.country ? ', ' + listing.country : '' %>">
+      <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+      <%= listing.location %><% if (listing.country) { %>, <%= listing.country %><% } %>
+    </p>
+    <p class="listing-price mb-0">
+      <b>&#8377;<%= fmtPrice(listing.price) %></b> <span>/ night</span>
+    </p>
+  </div>
+</article>

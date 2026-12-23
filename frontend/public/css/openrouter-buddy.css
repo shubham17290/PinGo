@@ -1,21 +1,31 @@
 .buddy-widget {
-  /* Theme-aware: follow the app's light/dark variables instead of a
-     hardcoded light palette (this file loads after style.css). */
-  --buddy-ink: var(--text-color);
+  /* Theme-aware with safe fallbacks if style.css variables aren't defined */
+  --buddy-ink: var(--text-color, #182622);
   --buddy-muted: #8a9a92;
   --buddy-accent: #177d68;
   --buddy-accent-deep: #106653;
-  --buddy-paper: var(--card-bg);
-  --buddy-line: var(--border-color);
+  --buddy-paper: var(--card-bg, #ffffff);
+  --buddy-surface: var(--bg-color, #f4f8f6);
+  --buddy-line: var(--border-color, rgba(31, 62, 54, 0.14));
   position: fixed;
   z-index: 1000;
   right: 24px;
   bottom: 24px;
   color: var(--buddy-ink);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
 }
 
-.buddy-widget * {
+.buddy-widget,
+.buddy-widget *,
+.buddy-widget *::before,
+.buddy-widget *::after {
   box-sizing: border-box;
 }
 
@@ -26,11 +36,14 @@
   background: var(--buddy-accent);
   cursor: pointer;
   box-shadow: 0 10px 28px rgba(18, 72, 60, 0.24);
-  transition: transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .buddy-launcher:hover,
-.buddy-send:hover {
+.buddy-send:hover:not(:disabled) {
   background: var(--buddy-accent-deep);
   transform: translateY(-2px);
   box-shadow: 0 14px 32px rgba(18, 72, 60, 0.3);
@@ -39,8 +52,7 @@
 .buddy-launcher:focus-visible,
 .buddy-send:focus-visible,
 .buddy-icon-button:focus-visible,
-.buddy-suggestion:focus-visible,
-.buddy-form textarea:focus-visible {
+.buddy-suggestion:focus-visible {
   outline: 3px solid #e2a55b;
   outline-offset: 3px;
 }
@@ -59,6 +71,7 @@
 
 .buddy-launcher-icon {
   font-size: 19px;
+  line-height: 1;
 }
 
 .buddy-panel {
@@ -69,12 +82,14 @@
   flex-direction: column;
   width: min(380px, calc(100vw - 32px));
   height: min(560px, calc(100dvh - 112px));
-  min-height: 390px;
+  max-height: calc(100dvh - 112px);
   overflow: hidden;
-  border: 1px solid rgba(31, 62, 54, 0.1);
+  border: 1px solid var(--buddy-line);
   border-radius: 22px;
   background: var(--buddy-paper);
-  box-shadow: 0 24px 80px rgba(22, 45, 39, 0.24), 0 4px 14px rgba(22, 45, 39, 0.08);
+  box-shadow:
+    0 24px 80px rgba(22, 45, 39, 0.24),
+    0 4px 14px rgba(22, 45, 39, 0.08);
   transform-origin: bottom right;
   animation: buddy-pop 180ms ease-out;
 }
@@ -87,6 +102,7 @@
   display: flex;
   align-items: center;
   gap: 11px;
+  flex-shrink: 0;
   padding: 17px 17px 15px;
   color: #fff;
   background: linear-gradient(120deg, #155d50, #18846d);
@@ -103,20 +119,24 @@
   background: rgba(255, 255, 255, 0.14);
   color: #ffe1a5;
   font-size: 21px;
+  line-height: 1;
 }
 
 .buddy-heading {
   display: grid;
   gap: 3px;
   flex: 1;
+  min-width: 0;
 }
 
-.buddy-heading strong {
+.buddy-heading strong,
+.buddy-title {
+  margin: 0;
   font-size: 15px;
   letter-spacing: 0.01em;
 }
 
-.buddy-heading span {
+.buddy-heading > span {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -127,6 +147,7 @@
 .buddy-status-dot {
   width: 7px;
   height: 7px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: #a4edbd;
   box-shadow: 0 0 0 3px rgba(164, 237, 189, 0.14);
@@ -136,6 +157,7 @@
   display: grid;
   width: 34px;
   height: 34px;
+  flex-shrink: 0;
   place-items: center;
   border: 0;
   border-radius: 50%;
@@ -144,6 +166,7 @@
   cursor: pointer;
   font-size: 25px;
   line-height: 1;
+  transition: background-color 140ms ease;
 }
 
 .buddy-icon-button:hover {
@@ -153,12 +176,18 @@
 .buddy-messages {
   display: flex;
   flex: 1;
+  min-height: 0;
   flex-direction: column;
   gap: 12px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 20px 16px;
   background:
-    radial-gradient(ellipse at 95% 0%, rgba(221, 239, 226, 0.35), transparent 38%),
+    radial-gradient(
+      ellipse at 95% 0%,
+      rgba(23, 125, 104, 0.12),
+      transparent 42%
+    ),
     var(--buddy-paper);
   scroll-behavior: smooth;
 }
@@ -177,7 +206,7 @@
   align-self: flex-start;
   border: 1px solid var(--buddy-line);
   border-bottom-left-radius: 5px;
-  background: var(--bg-color);
+  background: var(--buddy-surface);
 }
 
 .buddy-message-user {
@@ -199,16 +228,18 @@
   border: 1px solid var(--buddy-line);
   border-radius: 999px;
   background: var(--buddy-paper);
-  color: var(--text-color);
+  color: var(--buddy-ink);
   cursor: pointer;
   font: inherit;
   font-size: 11px;
-  transition: border-color 140ms ease, background-color 140ms ease;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
 }
 
 .buddy-suggestion:hover {
   border-color: #a9c9b6;
-  background: var(--bg-color);
+  background: var(--buddy-surface);
 }
 
 .buddy-message-typing {
@@ -228,24 +259,32 @@
   animation: buddy-bounce 900ms infinite ease-in-out;
 }
 
-.buddy-message-typing span:nth-child(2) { animation-delay: 120ms; }
-.buddy-message-typing span:nth-child(3) { animation-delay: 240ms; }
+.buddy-message-typing span:nth-child(2) {
+  animation-delay: 120ms;
+}
+.buddy-message-typing span:nth-child(3) {
+  animation-delay: 240ms;
+}
 
 .buddy-form {
   display: flex;
   align-items: flex-end;
   gap: 9px;
-  margin: 0 14px;
+  flex-shrink: 0;
+  margin: 8px 14px 0;
   padding: 10px 10px 10px 13px;
   border: 1px solid var(--buddy-line);
   border-radius: 16px;
-  background: var(--bg-color);
+  background: var(--buddy-surface);
   box-shadow: 0 2px 7px rgba(27, 54, 44, 0.04);
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .buddy-form:focus-within {
   border-color: #88b6a4;
-  box-shadow: 0 0 0 3px rgba(23, 125, 104, 0.1);
+  box-shadow: 0 0 0 3px rgba(23, 125, 104, 0.18);
 }
 
 .buddy-form textarea {
@@ -274,8 +313,9 @@
   place-items: center;
   border-radius: 11px;
   box-shadow: none;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
+  line-height: 1;
 }
 
 .buddy-send:disabled {
@@ -285,9 +325,12 @@
 }
 
 .buddy-footnote {
+  margin: 0;
+  flex-shrink: 0;
   padding: 9px 12px 12px;
   color: var(--buddy-muted);
   font-size: 10px;
+  line-height: 1.4;
   text-align: center;
 }
 
@@ -295,7 +338,9 @@
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
   padding: 0;
+  border: 0;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
@@ -303,13 +348,27 @@
 }
 
 @keyframes buddy-pop {
-  from { opacity: 0; transform: translateY(8px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @keyframes buddy-bounce {
-  0%, 60%, 100% { transform: translateY(0); opacity: 0.55; }
-  30% { transform: translateY(-4px); opacity: 1; }
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
 }
 
 @media (max-width: 520px) {
@@ -324,7 +383,7 @@
     bottom: 78px;
     width: calc(100vw - 16px);
     height: min(620px, calc(100dvh - 96px));
-    min-height: 340px;
+    max-height: calc(100dvh - 96px);
     border-radius: 20px;
   }
 
